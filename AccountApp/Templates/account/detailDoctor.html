@@ -1,0 +1,9 @@
+<h1>Detail Doctor {{doctor.id}}</h1>
+
+<ul>
+    {% for a in appointments %}
+    <li>{{a.reason}}</li>
+    {% empty %}
+    <p>pas de rdv</p>
+    {%endfor%}
+</ul>
