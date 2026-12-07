@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rendez-vous de {{ patient.get_full_name|default:patient.username }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+
+        h1 {
+            color: #0d6efd;
+            margin-bottom: 10px;
+        }
+
+        .patient-info {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .patient-info p {
+            margin: 4px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        th,
+        td {
+            padding: 12px 15px;
+            border: 1px solid #dee2e6;
+            text-align: left;
+        }
+
+        th {
+            background-color: #0d6efd;
+            color: #ffffff;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f4f7;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-PENDING {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .badge-CONFIRMED {
+            background-color: #28a745;
+            color: #ffffff;
+        }
+
+        .badge-CANCELLED {
+            background-color: #dc3545;
+            color: #ffffff;
+        }
+
+        .empty {
+            padding: 20px;
+            background: #ffffff;
+            border: 1px solid #dee2e6;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #0d6efd;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Rendez-vous du patient : {{ patient.get_full_name|default:patient.username }}</h1>
+
+    <div class="patient-info">
+        <p><strong>Nom d'utilisateur :</strong> {{ patient.username }}</p>
+        <p><strong>CIN (National ID) :</strong> {{ patient.national_id }}</p>
+        <p><strong>Téléphone :</strong> {{ patient.phone }}</p>
+        <p><strong>Email :</strong> {{ patient.email|default:"-" }}</p>
+    </div>
+
+    {% if rendezvous %}
+    <table>
+        <thead>
+            <tr>
+                <th>Date et heure</th>
+                <th>Médecin</th>
+                <th>Motif</th>
+                <th>Durée</th>
+                <th>Statut</th>
+                <th>Ordonnance</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rdv in rendezvous %}
+            <tr>
+                <td>{{ rdv.appointment_date|date:"d/m/Y H:i" }}</td>
+                <td>
+                    <a href="{% url 'detaildoctor' rdv.doctor.pk %}">
+                        Dr. {{ rdv.doctor.get_full_name|default:rdv.doctor.username }}
+                    </a>
+                </td>
+                <td>{{ rdv.reason }}</td>
+                <td>{{ rdv.duration_minutes }} min</td>
+                <td>
+                    <span class="badge badge-{{ rdv.status }}">
+                        {{ rdv.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    {% if rdv.prescription %}
+                    <a href="{{ rdv.prescription.url }}" target="_blank">Télécharger</a>
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if rdv.status == 'PENDING' %}
+                    <a href="{% url 'updateRDV' rdv.pk %}">Modifier</a>
+                    {% else %}
+                    -
+                    {% endif %}
+                    <br>
+                    <a href="{% url 'deleteRDV' rdv.pk %}">Supprimer</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Aucun rendez-vous trouvé pour ce patient.</p>
+    {% endif %}
+
+    <a href="{% url 'listpatient' %}" class="back-link">&larr; Retour à la liste des patients</a>
+</body>
+
+</html>

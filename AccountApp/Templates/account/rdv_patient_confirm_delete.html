@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supprimer le rendez-vous</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 25px 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #dc3545;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .rdv-info {
+            background-color: #f2f4f7;
+            border-left: 4px solid #dc3545;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .rdv-info p {
+            margin: 5px 0;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button[type="submit"] {
+            background-color: #dc3545;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #bb2d3b;
+        }
+
+        .cancel-link {
+            color: #6c757d;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .cancel-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Supprimer le rendez-vous</h1>
+
+        <p class="warning">
+            Êtes-vous sûr de vouloir supprimer définitivement ce rendez-vous ? Cette action est irréversible.
+        </p>
+
+        <div class="rdv-info">
+            <p><strong>Patient :</strong> {{ object.patient.get_full_name|default:object.patient.username }}</p>
+            <p><strong>Médecin :</strong> Dr. {{ object.doctor.get_full_name|default:object.doctor.username }}</p>
+            <p><strong>Date et heure :</strong> {{ object.appointment_date|date:"d/m/Y H:i" }}</p>
+            <p><strong>Motif :</strong> {{ object.reason }}</p>
+            <p><strong>Statut :</strong> {{ object.get_status_display }}</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="actions">
+                <button type="submit">Confirmer la suppression</button>
+                <a href="{% url 'listeRendezVousbyPatient' object.patient.pk %}" class="cancel-link">Annuler</a>
+            </div>
+        </form>
+    </div>
+</body>
+
+</html>
