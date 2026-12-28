@@ -15,7 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from rest_framework.routers import DefaultRouter
-from AccountApp.views_api import SpecialityViewSet
+from AccountApp.views_api import SpecialityViewSet, PatientViewSet
 from AccountApp.views import home
 from django.contrib import admin
 from django.urls import path, include
@@ -23,6 +23,7 @@ from django.urls import path, include
 
 router = DefaultRouter()
 router.register('specialities',SpecialityViewSet)
+router.register('patients', PatientViewSet)
 
 urlpatterns = [
     path('api/',include(router.urls)),
