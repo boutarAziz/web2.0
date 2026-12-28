@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     # Applications du projet
     'AccountApp',
     'AppointmentApp',
+    'rest_framework',
 ]
 
 # Modèle utilisateur personnalisé
