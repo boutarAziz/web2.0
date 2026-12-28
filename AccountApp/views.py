@@ -1,5 +1,8 @@
 
 
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+from AccountApp.forms import InscriptionPatientForm
 from AppointmentApp.forms import AppointementForm
 from AppointmentApp.models import Appointement
 from django.urls import reverse_lazy
@@ -22,23 +25,23 @@ def home(req,name):
             }
     )"""
 
-class ListDoctorView(ListView):
+class ListDoctorView(LoginRequiredMixin,ListView):
     model = Doctor
     template_name = "account/liste.html"
     context_object_name = 'doctors'
 
-class AddDoctorView(CreateView):
+class AddDoctorView(LoginRequiredMixin,CreateView):
     model = Doctor
     template_name = "account/form.html"
     fields = '__all__'
     success_url = reverse_lazy('listedoctors')
 
-class ListPatient(ListView):
+class ListPatient(LoginRequiredMixin,ListView):
     model = Patient
     template_name = 'account/liste_patient.html'
     context_object_name = 'patients'
 
-class MesRdvs(ListView):
+class MesRdvs(LoginRequiredMixin,ListView):
     #model = Appointement
     context_object_name = 'rendezvous'
     template_name = 'account/RendezVousbyPatient.html'
@@ -52,7 +55,7 @@ class MesRdvs(ListView):
         context['patient'] = self.patient
         return context 
 
-class UpdateRdvView(UpdateView):
+class UpdateRdvView(LoginRequiredMixin,UpdateView):
     model = Appointement
     #fields = ['appointment_date', 'status']
     form_class = AppointementForm   
@@ -61,13 +64,13 @@ class UpdateRdvView(UpdateView):
     def get_success_url(self):
         return reverse_lazy('listeRendezVousbyPatient', args=[self.object.patient.pk])
     
-class DeleteAppointement(DeleteView):
+class DeleteAppointement(LoginRequiredMixin,DeleteView):
     model = Appointement
     template_name = 'account/rdv_patient_confirm_delete.html'
     def get_success_url(self):
         return reverse_lazy('listeRendezVousbyPatient', args=[self.object.patient.pk])
     
-
+@login_required
 def detailDoctor(req,id):
     try:
         doctor = Doctor.objects.get(pk=id)
@@ -79,7 +82,12 @@ def detailDoctor(req,id):
         'appointments':liste_app
     })
 
-    
+class PatientCreationView(CreateView):
+    model = Patient
+    template_name = 'account/forms_patient.html' 
+    form_class = InscriptionPatientForm
+    success_url = reverse_lazy('login')
+
     
 
     

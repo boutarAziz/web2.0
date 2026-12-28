@@ -1,4 +1,5 @@
 
+from AccountApp.views import PatientCreationView
 from django.contrib.auth.views import LogoutView
 from django.contrib.auth.views import LoginView
 from AccountApp.views import *
@@ -16,7 +17,7 @@ urlpatterns = [
     path('patient/<int:pk>/rendezvous/update/' , UpdateRdvView.as_view(), name = 'updateRDV'),
     path('patient/<int:pk>/rendezvous/delete/' , DeleteAppointement.as_view(), name = 'deleteRDV'),
     path('login/', LoginView.as_view(template_name='account/login.html'), name='login'),
-    path('logout/',LogoutView.as_view(next_page='login'),name = 'logout' )  
-
+    path('logout/',LogoutView.as_view(next_page='login'),name = 'logout' )  ,
+    path('patients/register/',PatientCreationView.as_view(), name = 'patient_register' )   
 
 ]
